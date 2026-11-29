@@ -1,5 +1,26 @@
 {
-  "mod_elements": [],
+  "mod_elements": [
+    {
+      "name": "PruebaCodigoEntrada",
+      "type": "procedure",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "prueba_codigo_entrada",
+      "metadata": {
+        "dependencies": [],
+        "files": [
+          "src/main/java/net/mcreator/justinity/procedures/PruebaCodigoEntradaProcedure.java"
+        ]
+      }
+    },
+    {
+      "name": "Justinity",
+      "type": "livingentity",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "justinity"
+    }
+  ],
   "variable_elements": [],
   "sound_elements": [],
   "tag_elements": {},
