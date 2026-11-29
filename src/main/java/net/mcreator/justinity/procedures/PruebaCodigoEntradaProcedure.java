@@ -19,5 +19,6 @@ public class PruebaCodigoEntradaProcedure {
 	}
 
 	private static void execute(@Nullable Event event) {
+		net.mcreator.justinity.JustinityPrueba.saludar("entrada al mundo");
 	}
 }
