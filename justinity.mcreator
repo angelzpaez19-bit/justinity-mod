@@ -27,6 +27,52 @@
           "src/main/java/net/mcreator/justinity/entity/JustinityEntity.java"
         ]
       }
+    },
+    {
+      "name": "CamaJustinity",
+      "type": "block",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "cama_justinity",
+      "metadata": {
+        "files": [
+          "src/main/resources/data/justinity/loot_table/blocks/cama_justinity.json",
+          "src/main/java/net/mcreator/justinity/block/CamaJustinityBlock.java",
+          "src/main/resources/assets/justinity/models/item/cama_justinity.json",
+          "src/main/resources/assets/justinity/blockstates/cama_justinity.json",
+          "src/main/resources/assets/justinity/models/block/cama_justinity.json"
+        ]
+      }
+    },
+    {
+      "name": "CamaJustinityClicDerecho",
+      "type": "procedure",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "cama_justinity_clic_derecho",
+      "metadata": {
+        "dependencies": [
+          {
+            "name": "entity",
+            "type": "entity"
+          },
+          {
+            "name": "x",
+            "type": "number"
+          },
+          {
+            "name": "y",
+            "type": "number"
+          },
+          {
+            "name": "z",
+            "type": "number"
+          }
+        ],
+        "files": [
+          "src/main/java/net/mcreator/justinity/procedures/CamaJustinityClicDerechoProcedure.java"
+        ]
+      }
     }
   ],
   "variable_elements": [],
@@ -36,11 +82,13 @@
   "language_map": {
     "en_us": {
       "entity.justinity.justinity": "Justinity",
-      "item.justinity.justinity_spawn_egg": "Justinity Spawn Egg"
+      "item.justinity.justinity_spawn_egg": "Justinity Spawn Egg",
+      "block.justinity.cama_justinity": "Cama Justinity"
     }
   },
   "metadata": {
     "files": [
+      "src/main/java/net/mcreator/justinity/init/JustinityModBlocks.java",
       "src/main/java/net/mcreator/justinity/init/JustinityModItems.java",
       "src/main/java/net/mcreator/justinity/init/JustinityModEntityRenderers.java",
       "src/main/java/net/mcreator/justinity/init/JustinityModEntities.java",

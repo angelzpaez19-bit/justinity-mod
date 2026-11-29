@@ -1,0 +1,13 @@
+{
+  "parent": "block/cube",
+  "textures": {
+    "down": "justinity:block/cama_justinity",
+    "up": "justinity:block/cama_justinity",
+    "north": "justinity:block/cama_justinity",
+    "east": "justinity:block/cama_justinity",
+    "south": "justinity:block/cama_justinity",
+    "west": "justinity:block/cama_justinity",
+    "particle": "justinity:block/cama_justinity"
+  },
+  "render_type": "solid"
+}

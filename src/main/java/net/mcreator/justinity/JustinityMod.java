@@ -21,6 +21,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.mcreator.justinity.init.JustinityModTabs;
 import net.mcreator.justinity.init.JustinityModItems;
 import net.mcreator.justinity.init.JustinityModEntities;
+import net.mcreator.justinity.init.JustinityModBlocks;
 
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.Queue;
@@ -42,6 +43,7 @@ public class JustinityMod {
 		// End of user code block mod constructor
 		NeoForge.EVENT_BUS.register(this);
 		modEventBus.addListener(this::registerNetworking);
+		JustinityModBlocks.REGISTRY.register(modEventBus);
 		JustinityModItems.REGISTRY.register(modEventBus);
 		JustinityModEntities.REGISTRY.register(modEventBus);
 		JustinityModTabs.REGISTRY.register(modEventBus);

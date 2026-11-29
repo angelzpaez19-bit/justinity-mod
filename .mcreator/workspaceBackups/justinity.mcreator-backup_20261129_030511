@@ -12,6 +12,21 @@
           "src/main/java/net/mcreator/justinity/procedures/PruebaCodigoEntradaProcedure.java"
         ]
       }
+    },
+    {
+      "name": "Justinity",
+      "type": "livingentity",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "justinity",
+      "metadata": {
+        "files": [
+          "src/main/resources/data/justinity/neoforge/biome_modifier/justinity_biome_modifier.json",
+          "src/main/java/net/mcreator/justinity/client/renderer/JustinityRenderer.java",
+          "src/main/resources/assets/justinity/models/item/justinity_spawn_egg.json",
+          "src/main/java/net/mcreator/justinity/entity/JustinityEntity.java"
+        ]
+      }
     }
   ],
   "variable_elements": [],
@@ -19,13 +34,20 @@
   "tag_elements": {},
   "tab_element_order": {},
   "language_map": {
-    "en_us": {}
+    "en_us": {
+      "entity.justinity.justinity": "Justinity",
+      "item.justinity.justinity_spawn_egg": "Justinity Spawn Egg"
+    }
   },
   "metadata": {
     "files": [
+      "src/main/java/net/mcreator/justinity/init/JustinityModItems.java",
+      "src/main/java/net/mcreator/justinity/init/JustinityModEntityRenderers.java",
+      "src/main/java/net/mcreator/justinity/init/JustinityModEntities.java",
       "src/main/java/net/mcreator/justinity/JustinityMod.java",
       "src/main/resources/pack.mcmeta",
-      "src/main/resources/META-INF/neoforge.mods.toml"
+      "src/main/resources/META-INF/neoforge.mods.toml",
+      "src/main/java/net/mcreator/justinity/init/JustinityModTabs.java"
     ]
   },
   "foldersRoot": {
