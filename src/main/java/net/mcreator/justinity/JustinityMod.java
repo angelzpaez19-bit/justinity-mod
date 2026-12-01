@@ -18,6 +18,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.FriendlyByteBuf;
 
+import net.mcreator.justinity.network.JustinityModVariables;
 import net.mcreator.justinity.init.JustinityModTabs;
 import net.mcreator.justinity.init.JustinityModItems;
 import net.mcreator.justinity.init.JustinityModEntities;
@@ -47,6 +48,7 @@ public class JustinityMod {
 		JustinityModItems.REGISTRY.register(modEventBus);
 		JustinityModEntities.REGISTRY.register(modEventBus);
 		JustinityModTabs.REGISTRY.register(modEventBus);
+		JustinityModVariables.ATTACHMENT_TYPES.register(modEventBus);
 		// Start of user code block mod init
 		// End of user code block mod init
 	}
