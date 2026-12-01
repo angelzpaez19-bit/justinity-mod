@@ -71,6 +71,7 @@ public class JustinityModVariables {
 		clone.justinity_animo = original.justinity_animo;
 		clone.justinity_aliado_fijo = original.justinity_aliado_fijo;
 		clone.justinity_enemigo_fijo = original.justinity_enemigo_fijo;
+		clone.justinity_ultimo_agravio = original.justinity_ultimo_agravio;
 		if (!event.isWasDeath()) {
 		}
 		event.getEntity().setData(PLAYER_VARIABLES, clone);
@@ -83,6 +84,7 @@ public class JustinityModVariables {
 		public double justinity_animo = 0;
 		public boolean justinity_aliado_fijo = false;
 		public boolean justinity_enemigo_fijo = false;
+		public double justinity_ultimo_agravio = 0;
 
 		@Override
 		public CompoundTag serializeNBT(HolderLookup.Provider lookupProvider) {
@@ -92,6 +94,7 @@ public class JustinityModVariables {
 			nbt.putDouble("justinity_animo", justinity_animo);
 			nbt.putBoolean("justinity_aliado_fijo", justinity_aliado_fijo);
 			nbt.putBoolean("justinity_enemigo_fijo", justinity_enemigo_fijo);
+			nbt.putDouble("justinity_ultimo_agravio", justinity_ultimo_agravio);
 			return nbt;
 		}
 
@@ -102,6 +105,7 @@ public class JustinityModVariables {
 			justinity_animo = nbt.getDouble("justinity_animo");
 			justinity_aliado_fijo = nbt.getBoolean("justinity_aliado_fijo");
 			justinity_enemigo_fijo = nbt.getBoolean("justinity_enemigo_fijo");
+			justinity_ultimo_agravio = nbt.getDouble("justinity_ultimo_agravio");
 		}
 
 		public void markSyncDirty() {

@@ -107,6 +107,28 @@
           "src/main/java/net/mcreator/justinity/procedures/JustinityAparicionInicialProcedure.java"
         ]
       }
+    },
+    {
+      "name": "JustinityRecibeDano",
+      "type": "procedure",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "justinity_recibe_dano",
+      "metadata": {
+        "dependencies": [
+          {
+            "name": "entity",
+            "type": "entity"
+          },
+          {
+            "name": "sourceentity",
+            "type": "entity"
+          }
+        ],
+        "files": [
+          "src/main/java/net/mcreator/justinity/procedures/JustinityRecibeDanoProcedure.java"
+        ]
+      }
     }
   ],
   "variable_elements": [
@@ -115,6 +137,36 @@
       "type": "logic",
       "scope": "player_persistent",
       "value": "false"
+    },
+    {
+      "name": "justinity_afinidad",
+      "type": "number",
+      "scope": "player_persistent",
+      "value": "0"
+    },
+    {
+      "name": "justinity_animo",
+      "type": "number",
+      "scope": "player_persistent",
+      "value": "0"
+    },
+    {
+      "name": "justinity_aliado_fijo",
+      "type": "logic",
+      "scope": "player_persistent",
+      "value": "false"
+    },
+    {
+      "name": "justinity_enemigo_fijo",
+      "type": "logic",
+      "scope": "player_persistent",
+      "value": "false"
+    },
+    {
+      "name": "justinity_ultimo_agravio",
+      "type": "number",
+      "scope": "player_persistent",
+      "value": "0"
     }
   ],
   "sound_elements": [],
