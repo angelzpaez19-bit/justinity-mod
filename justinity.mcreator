@@ -107,6 +107,24 @@
           "src/main/java/net/mcreator/justinity/procedures/JustinityAparicionInicialProcedure.java"
         ]
       }
+    },
+    {
+      "name": "JustinityRecibeDano",
+      "type": "procedure",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "justinity_recibe_dano",
+      "metadata": {
+        "dependencies": [
+          {
+            "name": "entity",
+            "type": "entity"
+          }
+        ],
+        "files": [
+          "src/main/java/net/mcreator/justinity/procedures/JustinityRecibeDanoProcedure.java"
+        ]
+      }
     }
   ],
   "variable_elements": [

@@ -1,11 +1,14 @@
 package net.mcreator.justinity.procedures;
 
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.bus.api.Event;
 
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.server.level.ServerLevel;
@@ -13,6 +16,7 @@ import net.minecraft.core.BlockPos;
 
 import net.mcreator.justinity.network.JustinityModVariables;
 import net.mcreator.justinity.init.JustinityModEntities;
+import net.mcreator.justinity.init.JustinityModBlocks;
 
 import javax.annotation.Nullable;
 
@@ -32,10 +36,15 @@ public class JustinityAparicionInicialProcedure {
 			return;
 		if (!entity.getData(JustinityModVariables.PLAYER_VARIABLES).justinity_ya_aparecio) {
 			if (world instanceof ServerLevel _level) {
-				Entity entityToSpawn = JustinityModEntities.JUSTINITY.get().spawn(_level, BlockPos.containing(x, y, z), MobSpawnType.MOB_SUMMONED);
+				Entity entityToSpawn = JustinityModEntities.JUSTINITY.get().spawn(_level, BlockPos.containing(x + 2, y, z), MobSpawnType.MOB_SUMMONED);
 				if (entityToSpawn != null) {
 					entityToSpawn.setDeltaMovement(0, 0, 0);
 				}
+			}
+			if (entity instanceof Player _player) {
+				ItemStack _setstack = new ItemStack(JustinityModBlocks.CAMA_JUSTINITY.get()).copy();
+				_setstack.setCount(1);
+				ItemHandlerHelper.giveItemToPlayer(_player, _setstack);
 			}
 			{
 				JustinityModVariables.PlayerVariables _vars = entity.getData(JustinityModVariables.PLAYER_VARIABLES);
