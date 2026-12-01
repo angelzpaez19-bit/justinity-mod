@@ -24,7 +24,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.registries.BuiltInRegistries;
 
-import net.mcreator.justinity.procedures.JustinityRecibeDanoProcedure;
 import net.mcreator.justinity.init.JustinityModEntities;
 
 public class JustinityEntity extends Monster {
@@ -62,20 +61,6 @@ public class JustinityEntity extends Monster {
 	@Override
 	public SoundEvent getDeathSound() {
 		return BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.generic.death"));
-	}
-
-	@Override
-	public boolean hurt(DamageSource damagesource, float amount) {
-		double x = this.getX();
-		double y = this.getY();
-		double z = this.getZ();
-		Level world = this.level();
-		Entity entity = this;
-		Entity sourceentity = damagesource.getEntity();
-		Entity immediatesourceentity = damagesource.getDirectEntity();
-
-		JustinityRecibeDanoProcedure.execute(entity);
-		return super.hurt(damagesource, amount);
 	}
 
 	public static void init(RegisterSpawnPlacementsEvent event) {

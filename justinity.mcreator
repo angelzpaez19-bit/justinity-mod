@@ -119,6 +119,10 @@
           {
             "name": "entity",
             "type": "entity"
+          },
+          {
+            "name": "sourceentity",
+            "type": "entity"
           }
         ],
         "files": [
@@ -130,6 +134,30 @@
   "variable_elements": [
     {
       "name": "justinity_ya_aparecio",
+      "type": "logic",
+      "scope": "player_persistent",
+      "value": "false"
+    },
+    {
+      "name": "justinity_afinidad",
+      "type": "number",
+      "scope": "player_persistent",
+      "value": "0"
+    },
+    {
+      "name": "justinity_animo",
+      "type": "number",
+      "scope": "player_persistent",
+      "value": "0"
+    },
+    {
+      "name": "justinity_aliado_fijo",
+      "type": "logic",
+      "scope": "player_persistent",
+      "value": "false"
+    },
+    {
+      "name": "justinity_enemigo_fijo",
       "type": "logic",
       "scope": "player_persistent",
       "value": "false"

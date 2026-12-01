@@ -6,8 +6,12 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.bus.api.ICancellableEvent;
 import net.neoforged.bus.api.Event;
 
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.util.Mth;
+import net.minecraft.network.chat.Component;
 
+import net.mcreator.justinity.network.JustinityModVariables;
 import net.mcreator.justinity.entity.JustinityEntity;
 
 import javax.annotation.Nullable;
@@ -17,18 +21,29 @@ public class JustinityRecibeDanoProcedure {
 	@SubscribeEvent
 	public static void onEntityAttacked(LivingIncomingDamageEvent event) {
 		if (event.getEntity() != null) {
-			execute(event, event.getEntity());
+			execute(event, event.getEntity(), event.getSource().getEntity());
 		}
 	}
 
-	public static void execute(Entity entity) {
-		execute(null, entity);
+	public static void execute(Entity entity, Entity sourceentity) {
+		execute(null, entity, sourceentity);
 	}
 
-	private static void execute(@Nullable Event event, Entity entity) {
-		if (entity == null)
+	private static void execute(@Nullable Event event, Entity entity, Entity sourceentity) {
+		if (entity == null || sourceentity == null)
 			return;
 		if (entity instanceof JustinityEntity) {
+			if (sourceentity instanceof Player) {
+				if (sourceentity.getData(JustinityModVariables.PLAYER_VARIABLES).justinity_animo > -6) {
+					{
+						JustinityModVariables.PlayerVariables _vars = sourceentity.getData(JustinityModVariables.PLAYER_VARIABLES);
+						_vars.justinity_animo = Mth.clamp(sourceentity.getData(JustinityModVariables.PLAYER_VARIABLES).justinity_animo - 2, -6, 10);
+						_vars.markSyncDirty();
+					}
+					if (sourceentity instanceof Player _player && !_player.level().isClientSide())
+						_player.displayClientMessage(Component.literal(("Animo de Justinity: " + sourceentity.getData(JustinityModVariables.PLAYER_VARIABLES).justinity_animo)), false);
+				}
+			}
 			if (event instanceof ICancellableEvent _cancellable) {
 				_cancellable.setCanceled(true);
 			}

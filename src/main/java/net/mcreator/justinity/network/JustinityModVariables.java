@@ -67,6 +67,10 @@ public class JustinityModVariables {
 		PlayerVariables original = event.getOriginal().getData(PLAYER_VARIABLES);
 		PlayerVariables clone = new PlayerVariables();
 		clone.justinity_ya_aparecio = original.justinity_ya_aparecio;
+		clone.justinity_afinidad = original.justinity_afinidad;
+		clone.justinity_animo = original.justinity_animo;
+		clone.justinity_aliado_fijo = original.justinity_aliado_fijo;
+		clone.justinity_enemigo_fijo = original.justinity_enemigo_fijo;
 		if (!event.isWasDeath()) {
 		}
 		event.getEntity().setData(PLAYER_VARIABLES, clone);
@@ -75,17 +79,29 @@ public class JustinityModVariables {
 	public static class PlayerVariables implements INBTSerializable<CompoundTag> {
 		boolean _syncDirty = false;
 		public boolean justinity_ya_aparecio = false;
+		public double justinity_afinidad = 0;
+		public double justinity_animo = 0;
+		public boolean justinity_aliado_fijo = false;
+		public boolean justinity_enemigo_fijo = false;
 
 		@Override
 		public CompoundTag serializeNBT(HolderLookup.Provider lookupProvider) {
 			CompoundTag nbt = new CompoundTag();
 			nbt.putBoolean("justinity_ya_aparecio", justinity_ya_aparecio);
+			nbt.putDouble("justinity_afinidad", justinity_afinidad);
+			nbt.putDouble("justinity_animo", justinity_animo);
+			nbt.putBoolean("justinity_aliado_fijo", justinity_aliado_fijo);
+			nbt.putBoolean("justinity_enemigo_fijo", justinity_enemigo_fijo);
 			return nbt;
 		}
 
 		@Override
 		public void deserializeNBT(HolderLookup.Provider lookupProvider, CompoundTag nbt) {
 			justinity_ya_aparecio = nbt.getBoolean("justinity_ya_aparecio");
+			justinity_afinidad = nbt.getDouble("justinity_afinidad");
+			justinity_animo = nbt.getDouble("justinity_animo");
+			justinity_aliado_fijo = nbt.getBoolean("justinity_aliado_fijo");
+			justinity_enemigo_fijo = nbt.getBoolean("justinity_enemigo_fijo");
 		}
 
 		public void markSyncDirty() {

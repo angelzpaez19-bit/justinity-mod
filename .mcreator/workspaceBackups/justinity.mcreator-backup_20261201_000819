@@ -73,11 +73,87 @@
           "src/main/java/net/mcreator/justinity/procedures/CamaJustinityClicDerechoProcedure.java"
         ]
       }
+    },
+    {
+      "name": "JustinityAparicionInicial",
+      "type": "procedure",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "justinity_aparicion_inicial",
+      "metadata": {
+        "dependencies": [
+          {
+            "name": "entity",
+            "type": "entity"
+          },
+          {
+            "name": "x",
+            "type": "number"
+          },
+          {
+            "name": "y",
+            "type": "number"
+          },
+          {
+            "name": "z",
+            "type": "number"
+          },
+          {
+            "name": "world",
+            "type": "world"
+          }
+        ],
+        "files": [
+          "src/main/java/net/mcreator/justinity/procedures/JustinityAparicionInicialProcedure.java"
+        ]
+      }
+    },
+    {
+      "name": "JustinityRecibeDano",
+      "type": "procedure",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "justinity_recibe_dano",
+      "metadata": {
+        "dependencies": [
+          {
+            "name": "entity",
+            "type": "entity"
+          }
+        ],
+        "files": [
+          "src/main/java/net/mcreator/justinity/procedures/JustinityRecibeDanoProcedure.java"
+        ]
+      }
     }
   ],
   "variable_elements": [
     {
       "name": "justinity_ya_aparecio",
+      "type": "logic",
+      "scope": "player_persistent",
+      "value": "false"
+    },
+    {
+      "name": "justinity_afinidad",
+      "type": "number",
+      "scope": "player_persistent",
+      "value": "0"
+    },
+    {
+      "name": "justinity_animo",
+      "type": "number",
+      "scope": "player_persistent",
+      "value": "0"
+    },
+    {
+      "name": "justinity_aliado_fijo",
+      "type": "logic",
+      "scope": "player_persistent",
+      "value": "false"
+    },
+    {
+      "name": "justinity_enemigo_fijo",
       "type": "logic",
       "scope": "player_persistent",
       "value": "false"
@@ -101,6 +177,7 @@
       "src/main/java/net/mcreator/justinity/init/JustinityModEntities.java",
       "src/main/java/net/mcreator/justinity/JustinityMod.java",
       "src/main/resources/pack.mcmeta",
+      "src/main/java/net/mcreator/justinity/network/JustinityModVariables.java",
       "src/main/resources/META-INF/neoforge.mods.toml",
       "src/main/java/net/mcreator/justinity/init/JustinityModTabs.java"
     ]
