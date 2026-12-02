@@ -120,6 +120,7 @@
     "fluidCapacity": 8000,
     "fluidRestrictions": [],
     "onRightClicked": "CamaJustinityClicDerecho",
+    "onDestroyedByPlayer": "JustinityCamaRota",
     "generateFeature": false,
     "restrictionBiomes": [],
     "blocksToReplace": [
