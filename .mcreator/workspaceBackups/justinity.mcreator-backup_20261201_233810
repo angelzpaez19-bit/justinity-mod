@@ -133,6 +133,50 @@
           "src/main/java/net/mcreator/justinity/procedures/JustinityRecibeDanoProcedure.java"
         ]
       }
+    },
+    {
+      "name": "JustinityAnimoDecae",
+      "type": "procedure",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "justinity_animo_decae",
+      "metadata": {
+        "dependencies": [
+          {
+            "name": "entity",
+            "type": "entity"
+          },
+          {
+            "name": "world",
+            "type": "world"
+          }
+        ],
+        "files": [
+          "src/main/java/net/mcreator/justinity/procedures/JustinityAnimoDecaeProcedure.java"
+        ]
+      }
+    },
+    {
+      "name": "JustinityAfinidad",
+      "type": "procedure",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "justinity_afinidad",
+      "metadata": {
+        "dependencies": [
+          {
+            "name": "entity",
+            "type": "entity"
+          },
+          {
+            "name": "world",
+            "type": "world"
+          }
+        ],
+        "files": [
+          "src/main/java/net/mcreator/justinity/procedures/JustinityAfinidadProcedure.java"
+        ]
+      }
     }
   ],
   "variable_elements": [

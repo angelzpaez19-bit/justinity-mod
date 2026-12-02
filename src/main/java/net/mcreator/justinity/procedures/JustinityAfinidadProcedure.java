@@ -30,6 +30,20 @@ public class JustinityAfinidadProcedure {
 		if (entity == null)
 			return;
 		if (world.dayTime() % 200 == 0) {
+			if (entity.getData(JustinityModVariables.PLAYER_VARIABLES).justinity_afinidad <= -7) {
+				{
+					JustinityModVariables.PlayerVariables _vars = entity.getData(JustinityModVariables.PLAYER_VARIABLES);
+					_vars.justinity_enemigo_fijo = true;
+					_vars.markSyncDirty();
+				}
+			}
+			if (entity.getData(JustinityModVariables.PLAYER_VARIABLES).justinity_afinidad >= 7) {
+				{
+					JustinityModVariables.PlayerVariables _vars = entity.getData(JustinityModVariables.PLAYER_VARIABLES);
+					_vars.justinity_aliado_fijo = true;
+					_vars.markSyncDirty();
+				}
+			}
 			if (entity instanceof Player _player && !_player.level().isClientSide())
 				_player.displayClientMessage(Component.literal(("Afinidad:" + entity.getData(JustinityModVariables.PLAYER_VARIABLES).justinity_afinidad)), false);
 			if (entity.getData(JustinityModVariables.PLAYER_VARIABLES).justinity_animo >= 6) {
@@ -54,6 +68,20 @@ public class JustinityAfinidadProcedure {
 				{
 					JustinityModVariables.PlayerVariables _vars = entity.getData(JustinityModVariables.PLAYER_VARIABLES);
 					_vars.justinity_afinidad = Mth.clamp(entity.getData(JustinityModVariables.PLAYER_VARIABLES).justinity_afinidad - 1, -10, 10);
+					_vars.markSyncDirty();
+				}
+			}
+			if (entity.getData(JustinityModVariables.PLAYER_VARIABLES).justinity_enemigo_fijo) {
+				{
+					JustinityModVariables.PlayerVariables _vars = entity.getData(JustinityModVariables.PLAYER_VARIABLES);
+					_vars.justinity_afinidad = Mth.clamp(entity.getData(JustinityModVariables.PLAYER_VARIABLES).justinity_afinidad + 0, -10, -7);
+					_vars.markSyncDirty();
+				}
+			}
+			if (entity.getData(JustinityModVariables.PLAYER_VARIABLES).justinity_aliado_fijo) {
+				{
+					JustinityModVariables.PlayerVariables _vars = entity.getData(JustinityModVariables.PLAYER_VARIABLES);
+					_vars.justinity_afinidad = Mth.clamp(entity.getData(JustinityModVariables.PLAYER_VARIABLES).justinity_afinidad + 0, 7, 10);
 					_vars.markSyncDirty();
 				}
 			}
