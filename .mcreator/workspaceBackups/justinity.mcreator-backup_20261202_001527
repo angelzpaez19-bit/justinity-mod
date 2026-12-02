@@ -165,12 +165,42 @@
       "metadata": {
         "dependencies": [
           {
+            "name": "entity",
+            "type": "entity"
+          },
+          {
             "name": "world",
             "type": "world"
           }
         ],
         "files": [
           "src/main/java/net/mcreator/justinity/procedures/JustinityAfinidadProcedure.java"
+        ]
+      }
+    },
+    {
+      "name": "JustinityMataMobs",
+      "type": "procedure",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "justinity_mata_mobs",
+      "metadata": {
+        "dependencies": [
+          {
+            "name": "entity",
+            "type": "entity"
+          },
+          {
+            "name": "sourceentity",
+            "type": "entity"
+          },
+          {
+            "name": "world",
+            "type": "world"
+          }
+        ],
+        "files": [
+          "src/main/java/net/mcreator/justinity/procedures/JustinityMataMobsProcedure.java"
         ]
       }
     }

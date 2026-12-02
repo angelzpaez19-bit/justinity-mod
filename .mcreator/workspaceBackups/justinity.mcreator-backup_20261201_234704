@@ -155,6 +155,35 @@
           "src/main/java/net/mcreator/justinity/procedures/JustinityAnimoDecaeProcedure.java"
         ]
       }
+    },
+    {
+      "name": "JustinityAfinidad",
+      "type": "procedure",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "justinity_afinidad",
+      "metadata": {
+        "dependencies": [
+          {
+            "name": "entity",
+            "type": "entity"
+          },
+          {
+            "name": "world",
+            "type": "world"
+          }
+        ],
+        "files": [
+          "src/main/java/net/mcreator/justinity/procedures/JustinityAfinidadProcedure.java"
+        ]
+      }
+    },
+    {
+      "name": "JustinityMataMobs",
+      "type": "procedure",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "justinity_mata_mobs"
     }
   ],
   "variable_elements": [

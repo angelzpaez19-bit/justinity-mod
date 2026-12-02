@@ -6,10 +6,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.bus.api.Event;
 
 import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.util.Mth;
-import net.minecraft.network.chat.Component;
 
 import net.mcreator.justinity.network.JustinityModVariables;
 
@@ -29,7 +27,7 @@ public class JustinityAfinidadProcedure {
 	private static void execute(@Nullable Event event, LevelAccessor world, Entity entity) {
 		if (entity == null)
 			return;
-		if (world.dayTime() % 200 == 0) {
+		if (world.dayTime() % 3600 == 0) {
 			if (entity.getData(JustinityModVariables.PLAYER_VARIABLES).justinity_afinidad <= -7) {
 				{
 					JustinityModVariables.PlayerVariables _vars = entity.getData(JustinityModVariables.PLAYER_VARIABLES);
@@ -44,8 +42,6 @@ public class JustinityAfinidadProcedure {
 					_vars.markSyncDirty();
 				}
 			}
-			if (entity instanceof Player _player && !_player.level().isClientSide())
-				_player.displayClientMessage(Component.literal(("Afinidad:" + entity.getData(JustinityModVariables.PLAYER_VARIABLES).justinity_afinidad)), false);
 			if (entity.getData(JustinityModVariables.PLAYER_VARIABLES).justinity_animo >= 6) {
 				{
 					JustinityModVariables.PlayerVariables _vars = entity.getData(JustinityModVariables.PLAYER_VARIABLES);

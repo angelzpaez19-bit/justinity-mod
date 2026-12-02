@@ -27,9 +27,9 @@ public class JustinityAnimoDecaeProcedure {
 	private static void execute(@Nullable Event event, LevelAccessor world, Entity entity) {
 		if (entity == null)
 			return;
-		if (world.dayTime() % 100 == 0) {
+		if (world.dayTime() % 1200 == 0) {
 			if (entity.getData(JustinityModVariables.PLAYER_VARIABLES).justinity_animo < -6) {
-				if (world.dayTime() - entity.getData(JustinityModVariables.PLAYER_VARIABLES).justinity_ultimo_agravio < 600) {
+				if (world.dayTime() - entity.getData(JustinityModVariables.PLAYER_VARIABLES).justinity_ultimo_agravio < 3600) {
 					{
 						JustinityModVariables.PlayerVariables _vars = entity.getData(JustinityModVariables.PLAYER_VARIABLES);
 						_vars.justinity_animo = Mth.clamp(entity.getData(JustinityModVariables.PLAYER_VARIABLES).justinity_animo - 0.5, -10, 10);
