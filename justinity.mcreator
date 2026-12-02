@@ -203,6 +203,28 @@
           "src/main/java/net/mcreator/justinity/procedures/JustinityMataMobsProcedure.java"
         ]
       }
+    },
+    {
+      "name": "JustinityRegalo",
+      "type": "procedure",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "justinity_regalo",
+      "metadata": {
+        "dependencies": [
+          {
+            "name": "sourceentity",
+            "type": "entity"
+          },
+          {
+            "name": "world",
+            "type": "world"
+          }
+        ],
+        "files": [
+          "src/main/java/net/mcreator/justinity/procedures/JustinityRegaloProcedure.java"
+        ]
+      }
     }
   ],
   "variable_elements": [
@@ -238,6 +260,12 @@
     },
     {
       "name": "justinity_ultimo_agravio",
+      "type": "number",
+      "scope": "player_persistent",
+      "value": "0"
+    },
+    {
+      "name": "justinity_ultimo_gesto",
       "type": "number",
       "scope": "player_persistent",
       "value": "0"
