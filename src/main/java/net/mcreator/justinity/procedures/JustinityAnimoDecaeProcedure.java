@@ -42,6 +42,20 @@ public class JustinityAnimoDecaeProcedure {
 						_vars.markSyncDirty();
 					}
 				}
+			} else if (entity.getData(JustinityModVariables.PLAYER_VARIABLES).justinity_animo > 6) {
+				if (world.dayTime() - entity.getData(JustinityModVariables.PLAYER_VARIABLES).justinity_ultimo_gesto < 3600) {
+					{
+						JustinityModVariables.PlayerVariables _vars = entity.getData(JustinityModVariables.PLAYER_VARIABLES);
+						_vars.justinity_animo = Mth.clamp(entity.getData(JustinityModVariables.PLAYER_VARIABLES).justinity_animo + 0.5, 6, 10);
+						_vars.markSyncDirty();
+					}
+				} else {
+					{
+						JustinityModVariables.PlayerVariables _vars = entity.getData(JustinityModVariables.PLAYER_VARIABLES);
+						_vars.justinity_animo = Mth.clamp(entity.getData(JustinityModVariables.PLAYER_VARIABLES).justinity_animo - 0.5, 6, 10);
+						_vars.markSyncDirty();
+					}
+				}
 			} else {
 				if (entity.getData(JustinityModVariables.PLAYER_VARIABLES).justinity_animo > 0) {
 					{
