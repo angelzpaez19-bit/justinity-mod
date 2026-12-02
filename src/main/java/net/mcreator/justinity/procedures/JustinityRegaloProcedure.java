@@ -16,6 +16,10 @@ public class JustinityRegaloProcedure {
 		if (sourceentity == null)
 			return;
 		if ((sourceentity instanceof LivingEntity _livEnt ? _livEnt.getMainHandItem() : ItemStack.EMPTY).getItem() == Items.GOLDEN_APPLE) {
+			if (sourceentity instanceof Player _player) {
+				ItemStack _stktoremove = new ItemStack(Items.GOLDEN_APPLE);
+				_player.getInventory().clearOrCountMatchingItems(p -> _stktoremove.getItem() == p.getItem(), 1, _player.inventoryMenu.getCraftSlots());
+			}
 			{
 				JustinityModVariables.PlayerVariables _vars = sourceentity.getData(JustinityModVariables.PLAYER_VARIABLES);
 				_vars.justinity_ultimo_gesto = world.dayTime();
@@ -39,6 +43,10 @@ public class JustinityRegaloProcedure {
 					_player.displayClientMessage(Component.literal(("Animo de Justinity: " + sourceentity.getData(JustinityModVariables.PLAYER_VARIABLES).justinity_animo)), false);
 			}
 		} else if ((sourceentity instanceof LivingEntity _livEnt ? _livEnt.getMainHandItem() : ItemStack.EMPTY).getItem() == Items.DIAMOND) {
+			if (sourceentity instanceof Player _player) {
+				ItemStack _stktoremove = new ItemStack(Items.DIAMOND);
+				_player.getInventory().clearOrCountMatchingItems(p -> _stktoremove.getItem() == p.getItem(), 1, _player.inventoryMenu.getCraftSlots());
+			}
 			{
 				JustinityModVariables.PlayerVariables _vars = sourceentity.getData(JustinityModVariables.PLAYER_VARIABLES);
 				_vars.justinity_ultimo_gesto = world.dayTime();
@@ -62,6 +70,10 @@ public class JustinityRegaloProcedure {
 					_player.displayClientMessage(Component.literal(("Animo de Justinity: " + sourceentity.getData(JustinityModVariables.PLAYER_VARIABLES).justinity_animo)), false);
 			}
 		} else if ((sourceentity instanceof LivingEntity _livEnt ? _livEnt.getMainHandItem() : ItemStack.EMPTY).getItem() == Items.BREAD) {
+			if (sourceentity instanceof Player _player) {
+				ItemStack _stktoremove = new ItemStack(Items.BREAD);
+				_player.getInventory().clearOrCountMatchingItems(p -> _stktoremove.getItem() == p.getItem(), 1, _player.inventoryMenu.getCraftSlots());
+			}
 			{
 				JustinityModVariables.PlayerVariables _vars = sourceentity.getData(JustinityModVariables.PLAYER_VARIABLES);
 				_vars.justinity_ultimo_gesto = world.dayTime();
