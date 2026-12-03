@@ -52,12 +52,21 @@ public class JustinityMemoria {
 	private static final Map<String, String> REGALOS = Map.of("golden_apple", "manzana dorada", "diamond", "diamante", "bread", "pan");
 	private static final Map<String, String> REGALO_UNO = Map.of("golden_apple", "una manzana dorada", "diamond", "un diamante", "bread", "un pan");
 
+	private static final String[] P_DISCULPA = {"perdon", "perdón", "disculp", "discúlp", "lo siento", "mi culpa"};
+	private static final String[] P_INSULTO = {"idiota", "estupid", "estúpid", "imbecil", "imbécil", "pendejo", "maldito", "te odio", "basura", "asqueroso"};
+	private static final String[] P_HOSTIL = {"callate", "cállate", "vete", "inutil", "inútil", "tonto", "feo", "largate", "lárgate", "aburres"};
+	private static final String[] P_AMISTOSO = {"hola", "gracias", "amigo", "buenos dias", "buenos días", "buenas", "te quiero", "eres genial", "buen trabajo", "bien hecho", "me caes bien"};
+
 	private static Map<String, Memoria> todos = new LinkedHashMap<>();
 	private static Path archivo = null;
 
 	static class Memoria {
 		int golpes = 0;
 		int camaRota = 0;
+		int insultos = 0;
+		int hostiles = 0;
+		int disculpas = 0;
+		int amables = 0;
 		Map<String, Integer> regalos = new LinkedHashMap<>();
 		Map<String, Integer> mobs = new LinkedHashMap<>();
 		List<String> eventos = new ArrayList<>();
@@ -169,10 +178,37 @@ public class JustinityMemoria {
 		anotar(p, m, "me regalo " + REGALO_UNO.get(k.getPath()));
 	}
 
+	private static boolean contiene(String texto, String[] palabras) {
+		for (String p : palabras)
+			if (texto.contains(p))
+				return true;
+		return false;
+	}
+
+	/** Se llama desde JustinityIA con cada mensaje del jugador (hilo del servidor). */
+	public static void registrarChat(ServerPlayer p, String texto) {
+		String t = texto.toLowerCase();
+		String cita = texto.length() > 40 ? texto.substring(0, 40) + "..." : texto;
+		Memoria m = de(p.getUUID());
+		if (contiene(t, P_DISCULPA)) {
+			m.disculpas++;
+			anotar(p, m, "me pidio perdon: " + cita);
+		} else if (contiene(t, P_INSULTO)) {
+			m.insultos++;
+			anotar(p, m, "me insulto: " + cita);
+		} else if (contiene(t, P_HOSTIL)) {
+			m.hostiles++;
+			anotar(p, m, "me hablo con hostilidad: " + cita);
+		} else if (contiene(t, P_AMISTOSO)) {
+			m.amables++;
+			guardar();
+		}
+	}
+
 	// ---- texto para el modelo ----
 	public static String resumen(ServerPlayer p) {
 		Memoria m = todos.get(p.getUUID().toString());
-		if (m == null || m.eventos.isEmpty() && m.golpes == 0 && m.camaRota == 0 && m.regalos.isEmpty())
+		if (m == null || m.eventos.isEmpty() && m.golpes == 0 && m.camaRota == 0 && m.regalos.isEmpty() && m.insultos + m.hostiles + m.disculpas + m.amables == 0)
 			return "Todavia no ha pasado nada importante entre ustedes.";
 		StringBuilder sb = new StringBuilder();
 		long hoy = p.level().getGameTime() / 24000L;
@@ -182,6 +218,14 @@ public class JustinityMemoria {
 			t.add("me golpeo " + m.golpes + " veces");
 		if (m.camaRota > 0)
 			t.add("rompio mi cama " + m.camaRota + " veces");
+		if (m.insultos > 0)
+			t.add("me insulto " + m.insultos + " veces");
+		if (m.hostiles > 0)
+			t.add("me hablo con hostilidad " + m.hostiles + " veces");
+		if (m.disculpas > 0)
+			t.add("me pidio perdon " + m.disculpas + " veces");
+		if (m.amables > 0)
+			t.add("me hablo con amabilidad " + m.amables + " veces");
 		for (Map.Entry<String, Integer> r : m.regalos.entrySet())
 			t.add("me regalo " + r.getValue() + " x " + REGALOS.get(r.getKey()));
 		for (Map.Entry<String, String> mob : MOBS.entrySet())

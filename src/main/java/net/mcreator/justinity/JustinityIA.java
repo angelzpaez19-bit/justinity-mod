@@ -64,6 +64,7 @@ public class JustinityIA {
 		if (jugador == null || texto == null || texto.isBlank())
 			return;
 		cargarConfig();
+		JustinityMemoria.registrarChat(jugador, texto);
 
 		UUID id = jugador.getUUID();
 		long ahora = System.currentTimeMillis();
