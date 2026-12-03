@@ -10,7 +10,6 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.util.Mth;
-import net.minecraft.network.chat.Component;
 
 import net.mcreator.justinity.network.JustinityModVariables;
 import net.mcreator.justinity.entity.JustinityEntity;
@@ -46,16 +45,12 @@ public class JustinityRecibeDanoProcedure {
 						_vars.justinity_animo = Mth.clamp(sourceentity.getData(JustinityModVariables.PLAYER_VARIABLES).justinity_animo - 2, -6, 10);
 						_vars.markSyncDirty();
 					}
-					if (sourceentity instanceof Player _player && !_player.level().isClientSide())
-						_player.displayClientMessage(Component.literal(("Animo de Justinity: " + sourceentity.getData(JustinityModVariables.PLAYER_VARIABLES).justinity_animo)), false);
 				} else {
 					{
 						JustinityModVariables.PlayerVariables _vars = sourceentity.getData(JustinityModVariables.PLAYER_VARIABLES);
 						_vars.justinity_animo = Mth.clamp(sourceentity.getData(JustinityModVariables.PLAYER_VARIABLES).justinity_animo - 0.25, -10, 10);
 						_vars.markSyncDirty();
 					}
-					if (sourceentity instanceof Player _player && !_player.level().isClientSide())
-						_player.displayClientMessage(Component.literal(("Animo de Justinity: " + sourceentity.getData(JustinityModVariables.PLAYER_VARIABLES).justinity_animo)), false);
 				}
 			}
 			if (event instanceof ICancellableEvent _cancellable) {

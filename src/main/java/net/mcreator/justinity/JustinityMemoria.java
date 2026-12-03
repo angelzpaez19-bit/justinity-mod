@@ -91,6 +91,7 @@ public class JustinityMemoria {
 		int hostiles = 0;
 		int disculpas = 0;
 		int amables = 0;
+		Map<String, Integer> hechos = new LinkedHashMap<>(); // cosas buenas o malas que hace el jugador (contadores)
 		// perfil aprendido (medias moviles) y confianza
 		double agresividad = 0.5;
 		double amabilidad = 0.5;
@@ -202,29 +203,6 @@ public class JustinityMemoria {
 		ofensa(p, m, 0.0);
 	}
 
-	@SubscribeEvent
-	public static void alInteractuar(PlayerInteractEvent.EntityInteract event) {
-		if (event.getLevel().isClientSide() || event.getHand() != InteractionHand.MAIN_HAND)
-			return;
-		if (!(event.getEntity() instanceof ServerPlayer p) || !esJustinity(event.getTarget()))
-			return;
-		ResourceLocation k = BuiltInRegistries.ITEM.getKey(event.getItemStack().getItem());
-		if (k == null || !REGALOS.containsKey(k.getPath()))
-			return;
-		Memoria m = de(p.getUUID());
-		m.regalos.merge(k.getPath(), 1, Integer::sum);
-		boolean interesado = p.level().getGameTime() - m.ultimaOfensa < VENTANA_TICKS;
-		double f = Mth.clamp(factorGesto(m) * (interesado ? 0.5 : 1.0), 0.25, 1.5);
-		if (interesado) {
-			anotar(p, m, "me regalo " + REGALO_UNO.get(k.getPath()) + " justo despues de ofenderme (parece interesado)");
-		} else {
-			anotar(p, m, "me regalo " + REGALO_UNO.get(k.getPath()));
-			actualizarPerfil(m, false);
-			m.credibilidad = Math.min(1.0, m.credibilidad + 0.05);
-		}
-		ajustar(p, "regalo", BASE_REGALO.get(k.getPath()), f);
-	}
-
 	private static boolean contiene(String texto, String[] palabras) {
 		for (String p : palabras)
 			if (texto.contains(p))
@@ -264,6 +242,22 @@ public class JustinityMemoria {
 	}
 
 	// ---- seguir al jugador ----
+	public static void ponerAccion(UUID id, String contexto, String respaldo) {
+		ACCION.put(id, new String[]{contexto, respaldo});
+	}
+
+	public static void recordar(ServerPlayer p, String texto) {
+		anotar(p, de(p.getUUID()), texto);
+	}
+
+	public static boolean estaSiguiendo(UUID id) {
+		return SIGUIENDO.contains(id);
+	}
+
+	public static void empezarASeguir(UUID id) {
+		SIGUIENDO.add(id);
+	}
+
 	private static String razonRechazo(Memoria m, JustinityModVariables.PlayerVariables v) {
 		if (v.justinity_enemigo_fijo)
 			return "ya lo consideras tu enemigo";
@@ -276,7 +270,12 @@ public class JustinityMemoria {
 
 	private static void procesarOrden(ServerPlayer p, Memoria m, String t) {
 		UUID id = p.getUUID();
+		if (JustinityTrabajo.orden(p, t))
+			return;
+		if (JustinityAliado.pedirRegalo(p, t))
+			return;
 		if (P_QUEDAR.matcher(t).find()) {
+			JustinityTrabajo.parar(id);
 			if (SIGUIENDO.remove(id)) {
 				ACCION.put(id, new String[]{"El jugador te pidio que dejes de seguirlo; te quedas donde estas.", "Aqui me quedo."});
 				Mob j = buscar(p);
@@ -294,6 +293,7 @@ public class JustinityMemoria {
 				anotar(p, m, "me pidio que lo siguiera y me negue");
 			} else {
 				SIGUIENDO.add(id);
+				JustinityTrabajo.parar(id);
 				ACCION.put(id, new String[]{"El jugador te pidio que lo sigas y ACEPTASTE: a partir de ahora lo sigues a donde vaya.", "Esta bien, te sigo."});
 				anotar(p, m, "me pidio que lo siguiera y acepte");
 			}
@@ -326,10 +326,10 @@ public class JustinityMemoria {
 				continue;
 			}
 			Mob j = buscar(p);
-			if (j == null)
+			if (j == null || JustinityAliado.enCombate(id) || JustinityTrabajo.ocupado(id)) // si esta peleando, no lo mandamos hacia ti
 				continue;
 			double d = j.distanceTo(p);
-			if (d > 24) {
+			if (d > 32) {
 				j.moveTo(p.getX() + 1.5, p.getY(), p.getZ() + 1.5, j.getYRot(), j.getXRot());
 				j.getNavigation().stop();
 			} else if (d > 3.5)
@@ -363,7 +363,8 @@ public class JustinityMemoria {
 		return Mth.clamp(1.0 - (m.agresividad - m.amabilidad) * 0.5, 0.5, 1.5);
 	}
 
-	private static void ofensa(ServerPlayer p, Memoria m, double base) {
+	// Actualiza perfil y confianza por un agravio y devuelve el factor de ofensa que corresponde.
+	private static double perfilOfensa(ServerPlayer p, Memoria m) {
 		double f = factorOfensa(m);
 		actualizarPerfil(m, true);
 		long ahora = p.level().getGameTime();
@@ -373,9 +374,74 @@ public class JustinityMemoria {
 			anotar(p, m, "volvio a ofenderme poco despues de pedir perdon");
 		}
 		m.ultimaOfensa = ahora;
+		return f;
+	}
+
+	// Para cambios de animo que ya aplica un procedimiento de MCreator: solo se suma la diferencia aprendida.
+	private static void ofensa(ServerPlayer p, Memoria m, double base) {
+		double f = perfilOfensa(p, m);
 		if (base != 0.0)
 			ajustar(p, "ofensa", base, f);
 		guardar();
+	}
+
+	// ---- API para JustinityAfecto: aqui Java aplica el cambio completo (con el aprendizaje) ----
+	private static void aplicarGesto(ServerPlayer p, double x) {
+		JustinityModVariables.PlayerVariables v = p.getData(JustinityModVariables.PLAYER_VARIABLES);
+		v.justinity_ultimo_gesto = p.level().getDayTime();
+		if (v.justinity_animo < 6)
+			v.justinity_animo = Mth.clamp(v.justinity_animo + x, -10, 6);
+		else
+			v.justinity_animo = Mth.clamp(v.justinity_animo + 0.25, -10, 10);
+		v.markSyncDirty();
+	}
+
+	private static void aplicarAgravio(ServerPlayer p, double a) {
+		JustinityModVariables.PlayerVariables v = p.getData(JustinityModVariables.PLAYER_VARIABLES);
+		v.justinity_ultimo_agravio = p.level().getDayTime();
+		if (v.justinity_animo > -6)
+			v.justinity_animo = Mth.clamp(v.justinity_animo - a, -6, 10);
+		else
+			v.justinity_animo = Mth.clamp(v.justinity_animo - 0.25, -10, 10);
+		v.markSyncDirty();
+	}
+
+	/** Un gesto amable. base > 0. Si es regalo y llega justo despues de una ofensa, vale la mitad. recuerdo puede ser null. */
+	public static void gestoAmable(ServerPlayer p, double base, String recuerdo, boolean esRegalo) {
+		Memoria m = de(p.getUUID());
+		boolean interesado = esRegalo && p.level().getGameTime() - m.ultimaOfensa < VENTANA_TICKS;
+		double f = Mth.clamp(factorGesto(m) * (interesado ? 0.5 : 1.0), 0.25, 1.5);
+		if (!interesado) {
+			actualizarPerfil(m, false);
+			m.credibilidad = Math.min(1.0, m.credibilidad + 0.05);
+		}
+		aplicarGesto(p, base * f);
+		if (recuerdo != null)
+			anotar(p, m, interesado ? recuerdo + " justo despues de ofenderme (parece interesado)" : recuerdo);
+		else
+			guardar();
+	}
+
+	/** Un agravio. base > 0 (cuanto baja el animo). recuerdo puede ser null. */
+	public static void agravio(ServerPlayer p, double base, String recuerdo) {
+		Memoria m = de(p.getUUID());
+		double f = perfilOfensa(p, m);
+		aplicarAgravio(p, base * f);
+		if (recuerdo != null)
+			anotar(p, m, recuerdo);
+		else
+			guardar();
+	}
+
+	/** Cuenta una cosa que hizo el jugador (ej. "cosecho cultivos") para que Justinity la recuerde en total. */
+	public static void contar(ServerPlayer p, String clave) {
+		Memoria m = de(p.getUUID());
+		m.hechos.merge(clave, 1, Integer::sum);
+		guardar();
+	}
+
+	public static void registrarRegalo(ServerPlayer p, String nombre) {
+		de(p.getUUID()).regalos.merge(nombre, 1, Integer::sum);
 	}
 
 	// El procedimiento de MCreator ya aplico el cambio base; aqui solo se agrega la diferencia aprendida.
@@ -432,7 +498,7 @@ public class JustinityMemoria {
 	// ---- texto para el modelo ----
 	public static String resumen(ServerPlayer p) {
 		Memoria m = todos.get(p.getUUID().toString());
-		if (m == null || m.eventos.isEmpty() && m.golpes == 0 && m.camaRota == 0 && m.regalos.isEmpty() && m.insultos + m.hostiles + m.disculpas + m.amables == 0)
+		if (m == null || m.eventos.isEmpty() && m.golpes == 0 && m.camaRota == 0 && m.regalos.isEmpty() && m.hechos.isEmpty() && m.insultos + m.hostiles + m.disculpas + m.amables == 0)
 			return "Todavia no ha pasado nada importante entre ustedes.";
 		StringBuilder sb = new StringBuilder();
 		long hoy = p.level().getGameTime() / 24000L;
@@ -451,7 +517,9 @@ public class JustinityMemoria {
 		if (m.amables > 0)
 			t.add("me hablo con amabilidad " + m.amables + " veces");
 		for (Map.Entry<String, Integer> r : m.regalos.entrySet())
-			t.add("me regalo " + r.getValue() + " x " + REGALOS.get(r.getKey()));
+			t.add("me regalo " + r.getValue() + " x " + REGALOS.getOrDefault(r.getKey(), r.getKey()));
+		for (Map.Entry<String, Integer> h : m.hechos.entrySet())
+			t.add(h.getKey() + " " + h.getValue() + " veces");
 		for (Map.Entry<String, String> mob : MOBS.entrySet())
 			if (m.mobs.getOrDefault(mob.getKey(), 0) > 0)
 				t.add("mato " + m.mobs.get(mob.getKey()) + " " + mob.getValue());

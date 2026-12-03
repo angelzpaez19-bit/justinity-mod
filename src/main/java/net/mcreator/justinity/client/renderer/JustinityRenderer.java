@@ -10,7 +10,7 @@ import net.minecraft.client.model.HumanoidModel;
 import net.mcreator.justinity.entity.JustinityEntity;
 
 public class JustinityRenderer extends HumanoidMobRenderer<JustinityEntity, HumanoidModel<JustinityEntity>> {
-	private final ResourceLocation entityTexture = ResourceLocation.parse("justinity:textures/entities/justinity_skin_provisional.png");
+	private final ResourceLocation entityTexture = ResourceLocation.parse("justinity:textures/entities/justinity_skin.png");
 
 	public JustinityRenderer(EntityRendererProvider.Context context) {
 		super(context, new HumanoidModel<JustinityEntity>(context.bakeLayer(ModelLayers.PLAYER)), 0.5f);

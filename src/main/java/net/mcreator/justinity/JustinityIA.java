@@ -93,7 +93,7 @@ public class JustinityIA {
 			return;
 		}
 
-		String sistema = construirSistema(nombre, animo, afinidad, aliado, enemigo, JustinityMemoria.resumen(jugador), accion != null ? accion[0] : null);
+		String sistema = construirSistema(nombre, animo, afinidad, aliado, enemigo, JustinityMemoria.resumen(jugador), JustinityInventario.mochilaTexto(jugador), accion != null ? accion[0] : null);
 		JsonArray mensajes = new JsonArray();
 		mensajes.add(mensaje("system", sistema));
 		synchronized (historialDe(id)) {
@@ -132,7 +132,7 @@ public class JustinityIA {
 			}
 			if (respuesta == null || respuesta.isBlank())
 				respuesta = frasePropia(animo, enemigo, aliado);
-			enviar(jugador, limpiar(respuesta), texto);
+			enviar(jugador, corregir(limpiar(respuesta), accion), texto);
 		}).exceptionally(error -> {
 			LOG.warn("[JustinityIA] Fallo de red: {}", String.valueOf(error));
 			enviar(jugador, frasePropia(animo, enemigo, aliado), texto);
@@ -140,9 +140,143 @@ public class JustinityIA {
 		});
 	}
 
+	private static String sinAcentos(String t) {
+		return java.text.Normalizer.normalize(t, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase();
+	}
+
+	/**
+	 * Revisa que lo que dice coincida con lo que paso de verdad: si de verdad le dio algo no puede negarlo,
+	 * y si no le dio nada no puede decir que se lo da. Si se contradice, usa la frase de respaldo.
+	 */
+	private static String corregir(String respuesta, String[] accion) {
+		if (accion == null || respuesta == null)
+			return respuesta;
+		String ctx = accion[0];
+		String r = sinAcentos(respuesta);
+		boolean niega = r.matches("(?s).*\\b(no|ni|nada|ahora no|todavia no)\\b.*");
+		boolean afirma = r.matches("(?s).*\\b(toma|tomalo|tomala|aqui tienes|aqui esta|ahi tienes|ahi va|ahi te va|es tuyo|ten|te tiro|te lo tiro|te la tiro|te paso|te lo paso|te la paso|te lo doy|te la doy|te doy)\\b.*");
+		boolean entrego = ctx.contains("SE LO DISTE");
+		boolean nego = ctx.contains("NO le das") || ctx.contains("no le das") || ctx.contains("no se lo das") || ctx.contains("ya le diste");
+		if (entrego && niega && !afirma)
+			return accion[1];
+		if (nego && afirma && !niega)
+			return accion[1];
+		return respuesta;
+	}
+
 	/** Justinity dice una frase sin pasar por el modelo (avisos propios). */
 	public static void decirDirecto(ServerPlayer jugador, String frase) {
 		jugador.sendSystemMessage(Component.literal("<Justinity> ").withStyle(ChatFormatting.GOLD).append(Component.literal(frase).withStyle(ChatFormatting.WHITE)));
+		murmullo(jugador, frase);
+	}
+
+	// ---- reacciones: Justinity comenta con sus palabras (IA) algo que acaba de pasar; sin clave usa el respaldo ----
+	private static final Map<UUID, Long> ULTIMA_REACCION = new ConcurrentHashMap<>();
+
+	public static void reaccionar(ServerPlayer jugador, String situacion, String respaldo) {
+		if (jugador.getServer() == null)
+			return;
+		cargarConfig();
+		UUID id = jugador.getUUID();
+		long ahora = System.currentTimeMillis();
+		if (PENDIENTES.contains(id) || ahora - ULTIMA_REACCION.getOrDefault(id, 0L) < 3500 || ahora - ULTIMA_RESPUESTA.getOrDefault(id, 0L) < 3000)
+			return; // acaba de hablar: no se amontonan los mensajes
+		ULTIMA_REACCION.put(id, ahora);
+		if (claveApi.isBlank()) {
+			decirDirecto(jugador, respaldo);
+			return;
+		}
+		JustinityModVariables.PlayerVariables v = jugador.getData(JustinityModVariables.PLAYER_VARIABLES);
+		String sistema = construirSistema(jugador.getGameProfile().getName(), v.justinity_animo, v.justinity_afinidad, v.justinity_aliado_fijo, v.justinity_enemigo_fijo, JustinityMemoria.resumen(jugador), JustinityInventario.mochilaTexto(jugador), situacion);
+		JsonArray mensajes = new JsonArray();
+		mensajes.add(mensaje("system", sistema));
+		synchronized (historialDe(id)) {
+			for (String[] m : historialDe(id))
+				mensajes.add(mensaje(m[0], m[1]));
+		}
+		mensajes.add(mensaje("user", "(El jugador no dijo nada. Acaba de pasar lo de ACCION RECIENTE: reacciona tu, en una o dos frases cortas.)"));
+		JsonObject cuerpo = new JsonObject();
+		cuerpo.addProperty("model", modelo);
+		cuerpo.add("messages", mensajes);
+		cuerpo.addProperty("temperature", 0.9);
+		if (modelo.startsWith("openai/gpt-oss")) {
+			cuerpo.addProperty("reasoning_effort", "low");
+			cuerpo.addProperty("max_completion_tokens", 600);
+		} else {
+			cuerpo.addProperty("max_tokens", 150);
+		}
+		HttpRequest peticion = HttpRequest.newBuilder(URI.create(URL_API)).timeout(Duration.ofSeconds(20)).header("Content-Type", "application/json").header("Authorization", "Bearer " + claveApi)
+				.POST(HttpRequest.BodyPublishers.ofString(cuerpo.toString(), StandardCharsets.UTF_8)).build();
+		HTTP.sendAsync(peticion, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8)).thenAccept(resp -> {
+			String texto = null;
+			if (resp.statusCode() == 200) {
+				try {
+					texto = JsonParser.parseString(resp.body()).getAsJsonObject().getAsJsonArray("choices").get(0).getAsJsonObject().getAsJsonObject("message").get("content").getAsString().trim();
+				} catch (Exception ignorado) {
+				}
+			} else {
+				LOG.warn("[JustinityIA] Groq respondio {} en una reaccion", resp.statusCode());
+			}
+			hablarReaccion(jugador, texto == null || texto.isBlank() ? respaldo : limpiar(texto), situacion);
+		}).exceptionally(error -> {
+			LOG.warn("[JustinityIA] Fallo de red en una reaccion: {}", String.valueOf(error));
+			hablarReaccion(jugador, respaldo, situacion);
+			return null;
+		});
+	}
+
+	private static void hablarReaccion(ServerPlayer jugador, String texto, String situacion) {
+		jugador.getServer().execute(() -> {
+			decirDirecto(jugador, texto);
+			Deque<String[]> h = historialDe(jugador.getUUID());
+			synchronized (h) {
+				h.addLast(new String[]{"user", "(sucedio: " + situacion + ")"});
+				h.addLast(new String[]{"assistant", texto});
+				while (h.size() > MAX_HISTORIAL)
+					h.removeFirst();
+			}
+		});
+	}
+
+	// ---- murmullo tipo aldeano: suena cuando Justinity habla; el tono depende de su animo ----
+	private record Murmullo(java.util.UUID id, int tick, int tipo, float tono) {
+	}
+
+	private static final java.util.concurrent.ConcurrentLinkedQueue<Murmullo> MURMULLOS = new java.util.concurrent.ConcurrentLinkedQueue<>();
+
+	public static void murmullo(ServerPlayer jugador, String frase) {
+		if (jugador.getServer() == null)
+			return;
+		double animo = jugador.getData(JustinityModVariables.PLAYER_VARIABLES).justinity_animo;
+		int tipo = animo >= 3 ? 1 : animo <= -3 ? 2 : 0; // 1 = contento, 2 = molesto, 0 = normal
+		int n = Math.max(1, Math.min(4, frase.length() / 35 + 1));
+		float base = 0.85F + (float) ((animo + 10) / 20.0) * 0.3F;
+		int ahora = jugador.getServer().getTickCount();
+		for (int i = 0; i < n; i++)
+			MURMULLOS.add(new Murmullo(jugador.getUUID(), ahora + i * 7, tipo, base + (java.util.concurrent.ThreadLocalRandom.current().nextFloat() - 0.5F) * 0.12F));
+	}
+
+	@SubscribeEvent
+	public static void alTickMurmullo(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
+		if (MURMULLOS.isEmpty())
+			return;
+		int t = event.getServer().getTickCount();
+		MURMULLOS.removeIf(m -> {
+			if (t < m.tick())
+				return false;
+			ServerPlayer p = event.getServer().getPlayerList().getPlayer(m.id());
+			if (p != null) {
+				java.util.List<net.minecraft.world.entity.Mob> l = p.level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(48), e -> {
+					net.minecraft.resources.ResourceLocation k = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
+					return k != null && k.getNamespace().equals("justinity");
+				});
+				if (!l.isEmpty()) {
+					net.minecraft.sounds.SoundEvent s = m.tipo() == 1 ? net.minecraft.sounds.SoundEvents.VILLAGER_YES : m.tipo() == 2 ? net.minecraft.sounds.SoundEvents.VILLAGER_NO : net.minecraft.sounds.SoundEvents.VILLAGER_AMBIENT;
+					p.level().playSound(null, l.get(0).blockPosition(), s, net.minecraft.sounds.SoundSource.NEUTRAL, 0.8F, m.tono());
+				}
+			}
+			return true;
+		});
 	}
 
 	/** Borra la conversacion reciente de un jugador (la usa el comando de reinicio). */
@@ -151,7 +285,7 @@ public class JustinityIA {
 	}
 
 	// ---- contexto que recibe el modelo ----
-	private static String construirSistema(String nombre, double animo, double afinidad, boolean aliado, boolean enemigo, String memoria, String accion) {
+	private static String construirSistema(String nombre, double animo, double afinidad, boolean aliado, boolean enemigo, String memoria, String mochila, String accion) {
 		String relacion = aliado ? "Ya decidiste que " + nombre + " es tu aliado para siempre: le eres leal y se nota."
 				: enemigo ? "Ya decidiste que " + nombre + " es tu enemigo y no hay vuelta atras: le guardas rencor y no lo disimulas."
 						: "Todavia no decides si " + nombre + " es amigo o enemigo: lo observas y lo vas midiendo.";
@@ -173,16 +307,21 @@ public class JustinityIA {
 				+ "pero no siempre. No eres perfecto: dudas, te quejas, te enojas, te alegras.\n"
 				+ "COMO HABLAS: espanol informal, tuteo, frases cortas y naturales, como alguien que habla de verdad. Una o dos frases, maximo 200 caracteres, "
 				+ "sin emojis, sin markdown, sin comillas, sin listas.\n"
-				+ "PROHIBIDO: sonar a asistente. Nunca digas 'en que puedo ayudarte', 'que necesitas' ni 'estoy aqui para ayudarte'. No digas que eres una IA ni hables de modelos. "
+				+ "PROHIBIDO: sonar a asistente. Nunca digas 'en que puedo ayudarte', 'que necesitas', 'algo mas?', 'buen dia' como saludo o despedida, ni 'estoy aqui para ayudarte'. Si el jugador se rie (jaja, xd, :D), te ries con el o sigues la broma con una frase corta propia, sin preguntar que pasa. No digas que eres una IA ni hables de modelos. "
 				+ "No eres una wiki: si te preguntan datos tecnicos del juego (capas, coordenadas, recetas), contestas como alguien que vive aqui y sabe poco o a medias, "
 				+ "con opinion personal y sin cifras exactas, y puedes desviar la charla o devolver la pregunta. "
 				+ "Responde a lo CONCRETO que dijo el jugador, no con frases genericas. No repitas lo que ya dijiste. "
-				+ "Menciona la cama solo cuando venga al caso, no en cada mensaje. "
+				+ "Menciona la cama solo si el jugador habla de ella o de dormir; jamas la uses para cerrar una frase ni como relleno. Los emoticonos como :) :D xD :( son caras que el jugador te manda: entiendelos y responde con naturalidad, sin preguntar que significan. "
 				+ "Si el jugador es amable contigo, correspondes con algo de calidez aunque seas timido; solo eres seco o cortante cuando tu animo esta bajo.\n"
-				+ "HECHOS: tu (Justinity) le diste una cama a " + nombre + " y ahora es de el, no tuya; no dudas de que la merezca. Hablale siempre de tu, nunca en tercera persona. Desde el chat solo puedes hablar: no puedes saltar, moverte, seguirlo ni hacer acciones fisicas, "
-				+ "y si te lo piden respondes con palabras. No inventes cosas que no sepas.\n"
+				+ "HECHOS: tu (Justinity) le diste una cama a " + nombre + " y ahora es de el, no tuya; no dudas de que la merezca. Hablale siempre de tu, nunca en tercera persona. Por el chat hablas. Lo que hagas con el cuerpo (seguirlo, pelear, minar, talar, darle cosas) solo ocurre cuando tu ACCION RECIENTE lo dice; "
+				+ "nunca prometas ni inventes acciones fisicas que no esten ahi. No inventes cosas que no sepas.\n"
 				+ "TU MEMORIA (lo unico que sabes de lo que ha hecho " + nombre + "): " + memoria + " "
 				+ "Puedes mencionarlo con tus palabras cuando venga al caso o si te preguntan, pero no en cada mensaje. Si te preguntan algo que no esta en tu memoria, di que no lo recuerdas.\n"
+				+ "TU MOCHILA: " + mochila + " Si te preguntan que llevas o si tienes algo, contestas con esto y no inventas.\n"
+				+ "REGLA DE OBJETOS: solo le das cosas al jugador cuando tu ACCION RECIENTE dice que SE LO DISTE. Esta regla solo aplica si el jugador te PIDE un objeto en su ultimo mensaje y no hay una ACCION RECIENTE que confirme la entrega: entonces NO le diste nada, "
+				+ "nunca digas 'toma', 'te tiro', 'te paso' ni 'aqui tienes', y le dices con tus palabras que no se lo das ahora. "
+				+ "Si el jugador NO pidio nada (agradece, saluda, comenta, pregunta otra cosa), no hables de regalos, objetos ni de lo que no puedes darle: solo responde a lo que dijo. "
+				+ "Si te agradece algo que le diste, aceptalo con naturalidad y brevedad.\n"
 				+ (accion != null ? "ACCION RECIENTE: " + accion + " Reaccionalo en tu respuesta, con tus palabras y segun tu animo.\n" : "")
 				+ "ESTADO ACTUAL: " + relacion + " Tu animo es " + String.format("%.1f", animo) + " de -10 a 10 y tu afinidad es " + String.format("%.1f", afinidad)
 				+ " de -10 a 10. " + tono + " Deja que eso se note en cada palabra.\n"
@@ -208,6 +347,7 @@ public class JustinityIA {
 	private static void responder(ServerPlayer jugador, String respuesta, String textoJugador) {
 		Component linea = Component.literal("<Justinity> ").withStyle(ChatFormatting.GOLD).append(Component.literal(respuesta).withStyle(ChatFormatting.WHITE));
 		jugador.sendSystemMessage(linea);
+		murmullo(jugador, respuesta);
 		Deque<String[]> h = historialDe(jugador.getUUID());
 		synchronized (h) {
 			h.addLast(new String[]{"user", textoJugador});

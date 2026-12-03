@@ -247,6 +247,32 @@
           "src/main/java/net/mcreator/justinity/procedures/JustinityCamaRotaProcedure.java"
         ]
       }
+    },
+    {
+      "name": "JustinityChat",
+      "type": "procedure",
+      "compiles": true,
+      "locked_code": false,
+      "registry_name": "justinity_chat",
+      "metadata": {
+        "dependencies": [
+          {
+            "name": "entity",
+            "type": "entity"
+          },
+          {
+            "name": "text",
+            "type": "string"
+          },
+          {
+            "name": "world",
+            "type": "world"
+          }
+        ],
+        "files": [
+          "src/main/java/net/mcreator/justinity/procedures/JustinityChatProcedure.java"
+        ]
+      }
     }
   ],
   "variable_elements": [
