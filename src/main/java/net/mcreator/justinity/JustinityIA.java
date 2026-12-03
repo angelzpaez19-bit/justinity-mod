@@ -73,6 +73,12 @@ public class JustinityIA {
 		PENDIENTES.add(id);
 		ULTIMA_RESPUESTA.put(id, ahora);
 
+		// Se espera un tick para que el procedimiento de MCreator y el aprendizaje ya hayan actualizado el animo.
+		jugador.getServer().execute(() -> procesar(jugador, texto));
+	}
+
+	private static void procesar(ServerPlayer jugador, String texto) {
+		UUID id = jugador.getUUID();
 		// Se lee el estado en el hilo del servidor antes de salir a internet.
 		JustinityModVariables.PlayerVariables v = jugador.getData(JustinityModVariables.PLAYER_VARIABLES);
 		double animo = v.justinity_animo;
@@ -80,13 +86,14 @@ public class JustinityIA {
 		boolean aliado = v.justinity_aliado_fijo;
 		boolean enemigo = v.justinity_enemigo_fijo;
 		String nombre = jugador.getGameProfile().getName();
+		String[] accion = JustinityMemoria.consumirAccion(jugador);
 
 		if (claveApi.isBlank()) {
-			responder(jugador, frasePropia(animo, enemigo, aliado), texto);
+			responder(jugador, accion != null ? accion[1] : frasePropia(animo, enemigo, aliado), texto);
 			return;
 		}
 
-		String sistema = construirSistema(nombre, animo, afinidad, aliado, enemigo, JustinityMemoria.resumen(jugador));
+		String sistema = construirSistema(nombre, animo, afinidad, aliado, enemigo, JustinityMemoria.resumen(jugador), accion != null ? accion[0] : null);
 		JsonArray mensajes = new JsonArray();
 		mensajes.add(mensaje("system", sistema));
 		synchronized (historialDe(id)) {
@@ -133,8 +140,18 @@ public class JustinityIA {
 		});
 	}
 
+	/** Justinity dice una frase sin pasar por el modelo (avisos propios). */
+	public static void decirDirecto(ServerPlayer jugador, String frase) {
+		jugador.sendSystemMessage(Component.literal("<Justinity> ").withStyle(ChatFormatting.GOLD).append(Component.literal(frase).withStyle(ChatFormatting.WHITE)));
+	}
+
+	/** Borra la conversacion reciente de un jugador (la usa el comando de reinicio). */
+	public static void olvidarConversacion(UUID id) {
+		HISTORIAL.remove(id);
+	}
+
 	// ---- contexto que recibe el modelo ----
-	private static String construirSistema(String nombre, double animo, double afinidad, boolean aliado, boolean enemigo, String memoria) {
+	private static String construirSistema(String nombre, double animo, double afinidad, boolean aliado, boolean enemigo, String memoria, String accion) {
 		String relacion = aliado ? "Ya decidiste que " + nombre + " es tu aliado para siempre: le eres leal y se nota."
 				: enemigo ? "Ya decidiste que " + nombre + " es tu enemigo y no hay vuelta atras: le guardas rencor y no lo disimulas."
 						: "Todavia no decides si " + nombre + " es amigo o enemigo: lo observas y lo vas midiendo.";
@@ -166,6 +183,7 @@ public class JustinityIA {
 				+ "y si te lo piden respondes con palabras. No inventes cosas que no sepas.\n"
 				+ "TU MEMORIA (lo unico que sabes de lo que ha hecho " + nombre + "): " + memoria + " "
 				+ "Puedes mencionarlo con tus palabras cuando venga al caso o si te preguntan, pero no en cada mensaje. Si te preguntan algo que no esta en tu memoria, di que no lo recuerdas.\n"
+				+ (accion != null ? "ACCION RECIENTE: " + accion + " Reaccionalo en tu respuesta, con tus palabras y segun tu animo.\n" : "")
 				+ "ESTADO ACTUAL: " + relacion + " Tu animo es " + String.format("%.1f", animo) + " de -10 a 10 y tu afinidad es " + String.format("%.1f", afinidad)
 				+ " de -10 a 10. " + tono + " Deja que eso se note en cada palabra.\n"
 				+ "EJEMPLOS DE VOZ (solo de estilo, no los copies):\n"
