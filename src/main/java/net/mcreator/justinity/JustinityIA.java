@@ -56,6 +56,7 @@ public class JustinityIA {
 
 	private static String claveApi = "";
 	private static String modelo = "openai/gpt-oss-120b";
+	private static double charlaMin = 5.0; // cada cuantos minutos habla por su cuenta (0 = nunca)
 
 	@SubscribeEvent
 	public static void onChat(ServerChatEvent event) {
@@ -174,6 +175,17 @@ public class JustinityIA {
 	private static final Map<UUID, Long> ULTIMA_REACCION = new ConcurrentHashMap<>();
 
 	public static void reaccionar(ServerPlayer jugador, String situacion, String respaldo) {
+		reaccionarCon(jugador, situacion, respaldo, "(El jugador no dijo nada. Acaba de pasar lo de ACCION RECIENTE: reacciona tu, en una o dos frases cortas.)", "(sucedio: " + situacion + ")");
+	}
+
+	/** Justinity habla por su cuenta, sin que pase nada ni le escriban. */
+	public static void espontanea(ServerPlayer jugador, String situacion, String respaldo) {
+		reaccionarCon(jugador, situacion, respaldo,
+				"(El jugador no dijo nada y no paso nada especial. Tu decides decir algo por tu cuenta, como alguien que convive con el: una o dos frases cortas, sin saludar y sin preguntar si necesita algo. Sigue lo que dice ACCION RECIENTE.)",
+				"(hablaste por tu cuenta)");
+	}
+
+	private static void reaccionarCon(ServerPlayer jugador, String situacion, String respaldo, String pedido, String etiqueta) {
 		if (jugador.getServer() == null)
 			return;
 		cargarConfig();
@@ -194,7 +206,7 @@ public class JustinityIA {
 			for (String[] m : historialDe(id))
 				mensajes.add(mensaje(m[0], m[1]));
 		}
-		mensajes.add(mensaje("user", "(El jugador no dijo nada. Acaba de pasar lo de ACCION RECIENTE: reacciona tu, en una o dos frases cortas.)"));
+		mensajes.add(mensaje("user", pedido));
 		JsonObject cuerpo = new JsonObject();
 		cuerpo.addProperty("model", modelo);
 		cuerpo.add("messages", mensajes);
@@ -217,20 +229,20 @@ public class JustinityIA {
 			} else {
 				LOG.warn("[JustinityIA] Groq respondio {} en una reaccion", resp.statusCode());
 			}
-			hablarReaccion(jugador, texto == null || texto.isBlank() ? respaldo : limpiar(texto), situacion);
+			hablarReaccion(jugador, texto == null || texto.isBlank() ? respaldo : limpiar(texto), etiqueta);
 		}).exceptionally(error -> {
 			LOG.warn("[JustinityIA] Fallo de red en una reaccion: {}", String.valueOf(error));
-			hablarReaccion(jugador, respaldo, situacion);
+			hablarReaccion(jugador, respaldo, etiqueta);
 			return null;
 		});
 	}
 
-	private static void hablarReaccion(ServerPlayer jugador, String texto, String situacion) {
+	private static void hablarReaccion(ServerPlayer jugador, String texto, String etiqueta) {
 		jugador.getServer().execute(() -> {
 			decirDirecto(jugador, texto);
 			Deque<String[]> h = historialDe(jugador.getUUID());
 			synchronized (h) {
-				h.addLast(new String[]{"user", "(sucedio: " + situacion + ")"});
+				h.addLast(new String[]{"user", etiqueta});
 				h.addLast(new String[]{"assistant", texto});
 				while (h.size() > MAX_HISTORIAL)
 					h.removeFirst();
@@ -247,6 +259,8 @@ public class JustinityIA {
 	public static void murmullo(ServerPlayer jugador, String frase) {
 		if (jugador.getServer() == null)
 			return;
+		if (JustinityVoz.hablar(jugador, frase))
+			return; // con voz real no suena el murmullo; si no hay voz disponible, se usa el murmullo
 		double animo = jugador.getData(JustinityModVariables.PLAYER_VARIABLES).justinity_animo;
 		int tipo = animo >= 3 ? 1 : animo <= -3 ? 2 : 0; // 1 = contento, 2 = molesto, 0 = normal
 		int n = Math.max(1, Math.min(4, frase.length() / 35 + 1));
@@ -282,6 +296,23 @@ public class JustinityIA {
 	/** Borra la conversacion reciente de un jugador (la usa el comando de reinicio). */
 	public static void olvidarConversacion(UUID id) {
 		HISTORIAL.remove(id);
+	}
+
+	/** Esta esperando la respuesta del modelo (no conviene que hable por su cuenta). */
+	public static boolean ocupado(UUID id) {
+		return PENDIENTES.contains(id);
+	}
+
+	/** Milisegundos desde que hablo (por chat o por una reaccion) con este jugador. */
+	public static long msDesdeHablar(UUID id) {
+		long ahora = System.currentTimeMillis();
+		return Math.min(ahora - ULTIMA_RESPUESTA.getOrDefault(id, 0L), ahora - ULTIMA_REACCION.getOrDefault(id, 0L));
+	}
+
+	/** Cada cuantos minutos habla por su cuenta (0 = desactivado). Se lee de justinity.properties (charla_minutos). */
+	public static double charlaMinutos() {
+		cargarConfig();
+		return charlaMin;
 	}
 
 	// ---- contexto que recibe el modelo ----
@@ -389,7 +420,7 @@ public class JustinityIA {
 		Path archivo = FMLPaths.CONFIGDIR.get().resolve(ARCHIVO_CONFIG);
 		try {
 			if (!Files.exists(archivo)) {
-				Files.writeString(archivo, "# Clave de Groq (console.groq.com/keys). No subir este archivo.\ngroq_api_key=\nmodelo=openai/gpt-oss-120b\n");
+				Files.writeString(archivo, "# Clave de Groq (console.groq.com/keys). No subir este archivo.\ngroq_api_key=\nmodelo=openai/gpt-oss-120b\n# Cada cuantos minutos habla por su cuenta (0 = nunca)\ncharla_minutos=5\n# Voz en espanol de Windows: si / no. voz_nombre es opcional (parte del nombre de la voz), voz_velocidad va de -10 a 10, voz_volumen de 0 a 100\nvoz=si\nvoz_nombre=\nvoz_velocidad=0\nvoz_volumen=100\n");
 				LOG.warn("[JustinityIA] Se creo {}. Pon tu clave en groq_api_key=", archivo);
 				claveApi = "";
 				return;
@@ -400,6 +431,11 @@ public class JustinityIA {
 			}
 			String nueva = p.getProperty("groq_api_key", "").trim();
 			modelo = p.getProperty("modelo", "openai/gpt-oss-120b").trim();
+			try {
+				charlaMin = Double.parseDouble(p.getProperty("charla_minutos", "5").trim().replace(',', '.'));
+			} catch (NumberFormatException ignorado) {
+				charlaMin = 5.0;
+			}
 			if (!nueva.equals(claveApi)) {
 				LOG.info("[JustinityIA] Clave {} (longitud {}). Archivo: {}", nueva.isEmpty() ? "VACIA" : "cargada", nueva.length(), archivo);
 			}
