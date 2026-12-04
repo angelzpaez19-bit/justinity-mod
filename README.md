@@ -74,7 +74,3 @@ Otras opciones del archivo: `charla_minutos` (cada cuánto habla por su cuenta, 
 | `JustinityPruebas` | Comandos de prueba |
 
 El estado base (ánimo, afinidad, decaimiento con el tiempo) está en procedimientos de MCreator dentro de `justinity.mcreator`.
-
-## Documentación
-
-La documentación técnica del proyecto (arquitectura, requisitos, técnicas de IA, pruebas, riesgos y plan) se entrega aparte en Word.
